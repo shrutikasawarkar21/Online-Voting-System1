@@ -1,0 +1,9 @@
+package packa_jformpractise_hw;
+
+import java.awt.*;
+
+public class Main {
+    public static void main(String[] args) {
+        Frame frame=new Frame();
+    }
+}
