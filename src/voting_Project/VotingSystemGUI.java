@@ -2,7 +2,6 @@ package voting_Project;
 
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 import java.sql.*;
 
 public class VotingSystemGUI {
@@ -10,15 +9,13 @@ public class VotingSystemGUI {
     static Connection conn;
     static CardLayout cardLayout;
     static JPanel mainPanel;
-
     static String currentUser = "";
 
-    // 🔹 Fonts
-    static Font titleFont = new Font("Segoe UI", Font.BOLD, 50);
-    static Font labelFont = new Font("Segoe UI", Font.BOLD, 22);
-    static Font fieldFont = new Font("Segoe UI", Font.PLAIN, 18);
+    static Color bgColor = new Color(30, 50, 90);
+    static Color btnColor = new Color(100, 149, 237);
 
     public static void main(String[] args) {
+
         connectDB();
 
         JFrame frame = new JFrame("Online Voting System");
@@ -38,49 +35,45 @@ public class VotingSystemGUI {
         frame.setVisible(true);
     }
 
-    // 🔹 DB Connection
     static void connectDB() {
         try {
             conn = DriverManager.getConnection(
                     "jdbc:mysql://localhost:3306/voting_system",
                     "root",
-                    "Sa123" // change password
+                    "Sa123"
             );
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "DB Connection Error!");
+            JOptionPane.showMessageDialog(null, "DB Connection Failed!");
         }
     }
 
-    // 🔹 Styled Fields
-    static JTextField styledField() {
-        JTextField field = new JTextField();
-        field.setFont(fieldFont);
-        field.setMaximumSize(new Dimension(300, 35));
-        return field;
+    static JButton styleBtn(String text) {
+        JButton btn = new JButton(text);
+        btn.setBackground(btnColor);
+        btn.setForeground(Color.WHITE);
+        btn.setFocusPainted(false);
+        btn.setPreferredSize(new Dimension(220, 50));
+        btn.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        return btn;
     }
 
-    static JPasswordField styledPass() {
-        JPasswordField field = new JPasswordField();
-        field.setFont(fieldFont);
-        field.setMaximumSize(new Dimension(300, 35));
-        return field;
-    }
-
-    // 🔹 HOME PANEL
+    // HOME PANEL
     static JPanel homePanel() {
+
         JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(new Color(15, 32, 65));
+        panel.setBackground(bgColor);
 
         GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(25, 20, 25, 20);
+        gbc.insets = new Insets(20, 10, 20, 10);
 
         JLabel title = new JLabel("ONLINE VOTING SYSTEM");
-        title.setFont(titleFont);
         title.setForeground(Color.WHITE);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 38));
 
         JButton register = styleBtn("Register");
         JButton login = styleBtn("Login & Vote");
         JButton result = styleBtn("View Results");
+        JButton delete = styleBtn("Delete All Data");
         JButton exit = styleBtn("Exit");
 
         gbc.gridy = 0;
@@ -96,190 +89,283 @@ public class VotingSystemGUI {
         panel.add(result, gbc);
 
         gbc.gridy++;
+        panel.add(delete, gbc);
+
+        gbc.gridy++;
         panel.add(exit, gbc);
 
         register.addActionListener(e -> cardLayout.show(mainPanel, "register"));
         login.addActionListener(e -> cardLayout.show(mainPanel, "login"));
+
         result.addActionListener(e -> {
             loadResults();
             cardLayout.show(mainPanel, "result");
         });
+
+        // DELETE BUTTON LOGIC
+        delete.addActionListener(e -> {
+
+            int confirm = JOptionPane.showConfirmDialog(panel,
+                    "Are you sure you want to delete ALL data?",
+                    "Warning",
+                    JOptionPane.YES_NO_OPTION);
+
+            if (confirm == JOptionPane.YES_OPTION) {
+                try {
+                    Statement st = conn.createStatement();
+
+                    st.executeUpdate("DELETE FROM users");
+                    st.executeUpdate("UPDATE candidates SET votes = 0");
+
+                    JOptionPane.showMessageDialog(panel, "All data deleted!");
+
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(panel, "Error deleting data!");
+                }
+            }
+        });
+
         exit.addActionListener(e -> System.exit(0));
 
         return panel;
     }
 
-    // 🔹 REGISTER PANEL
+    static Dimension fieldSize = new Dimension(400, 45);
+    static Font fieldFont = new Font("Segoe UI", Font.PLAIN, 20);
+
+    // REGISTER PANEL
     static JPanel registerPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(new Color(230, 240, 255));
+
+        JPanel outer = new JPanel(new GridBagLayout());
+        outer.setBackground(bgColor);
+
+        JPanel card = new JPanel(new GridBagLayout());
+        card.setBackground(Color.WHITE);
+        card.setPreferredSize(new Dimension(850, 600));
+        card.setBorder(BorderFactory.createEmptyBorder(40, 60, 40, 60));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(20, 20, 20, 20);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
 
         JLabel title = new JLabel("Register");
-        title.setFont(titleFont);
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 42));
 
-        JTextField user = styledField();
-        JPasswordField pass = styledPass();
+        JTextField user = new JTextField(30);
+        JPasswordField pass = new JPasswordField(30);
+        JTextField aadhar = new JTextField(30);
+        JTextField voter = new JTextField(30);
+
+        user.setPreferredSize(fieldSize);
+        pass.setPreferredSize(fieldSize);
+        aadhar.setPreferredSize(fieldSize);
+        voter.setPreferredSize(fieldSize);
+
+        user.setFont(fieldFont);
+        pass.setFont(fieldFont);
+        aadhar.setFont(fieldFont);
+        voter.setFont(fieldFont);
+
+        JLabel l1 = new JLabel("Username:");
+        JLabel l2 = new JLabel("Password:");
+        JLabel l3 = new JLabel("Aadhar:");
+        JLabel l4 = new JLabel("Voter ID:");
+
+        l1.setFont(fieldFont);
+        l2.setFont(fieldFont);
+        l3.setFont(fieldFont);
+        l4.setFont(fieldFont);
 
         JButton submit = styleBtn("Register");
         JButton back = styleBtn("Back");
 
-        panel.add(Box.createVerticalStrut(40));
-        panel.add(title);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        card.add(title, gbc);
 
-        panel.add(Box.createVerticalStrut(30));
-        panel.add(new JLabel("Username"));
-        panel.add(user);
+        gbc.gridwidth = 1;
 
-        panel.add(Box.createVerticalStrut(20));
-        panel.add(new JLabel("Password"));
-        panel.add(pass);
+        gbc.gridy++; gbc.gridx = 0; card.add(l1, gbc);
+        gbc.gridx = 1; card.add(user, gbc);
 
-        panel.add(Box.createVerticalStrut(30));
-        panel.add(submit);
-        panel.add(Box.createVerticalStrut(10));
-        panel.add(back);
+        gbc.gridy++; gbc.gridx = 0; card.add(l2, gbc);
+        gbc.gridx = 1; card.add(pass, gbc);
 
-        submit.setAlignmentX(Component.CENTER_ALIGNMENT);
-        back.setAlignmentX(Component.CENTER_ALIGNMENT);
+        gbc.gridy++; gbc.gridx = 0; card.add(l3, gbc);
+        gbc.gridx = 1; card.add(aadhar, gbc);
+
+        gbc.gridy++; gbc.gridx = 0; card.add(l4, gbc);
+        gbc.gridx = 1; card.add(voter, gbc);
+
+        gbc.gridy++; gbc.gridx = 0; card.add(submit, gbc);
+        gbc.gridx = 1; card.add(back, gbc);
+
+        outer.add(card);
 
         submit.addActionListener(e -> {
             try {
                 PreparedStatement ps = conn.prepareStatement(
-                        "INSERT INTO users(username,password) VALUES (?,?)");
+                        "INSERT INTO users(username,password,aadhar,voter_id) VALUES (?,?,?,?)");
+
                 ps.setString(1, user.getText());
                 ps.setString(2, new String(pass.getPassword()));
+                ps.setString(3, aadhar.getText());
+                ps.setString(4, voter.getText());
+
                 ps.executeUpdate();
 
-                JOptionPane.showMessageDialog(panel, "Registered Successfully!");
+                JOptionPane.showMessageDialog(card, "Registered!");
                 cardLayout.show(mainPanel, "home");
 
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(panel, "Error!");
+                JOptionPane.showMessageDialog(card, "User already exists!");
             }
         });
 
         back.addActionListener(e -> cardLayout.show(mainPanel, "home"));
 
-        return panel;
+        return outer;
     }
 
-    // 🔹 LOGIN PANEL
+    // LOGIN PANEL
     static JPanel loginPanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(new Color(255, 235, 235));
+
+        JPanel outer = new JPanel(new GridBagLayout());
+        outer.setBackground(bgColor);
+
+        JPanel card = new JPanel(new GridBagLayout());
+        card.setBackground(Color.WHITE);
+        card.setPreferredSize(new Dimension(800, 500));
+
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.insets = new Insets(20, 20, 20, 20);
+        gbc.fill = GridBagConstraints.HORIZONTAL;
+        gbc.weightx = 1;
 
         JLabel title = new JLabel("Login");
-        title.setFont(titleFont);
-        title.setAlignmentX(Component.CENTER_ALIGNMENT);
+        title.setFont(new Font("Segoe UI", Font.BOLD, 38));
 
-        JTextField user = styledField();
-        JPasswordField pass = styledPass();
+        JTextField user = new JTextField(30);
+        JPasswordField pass = new JPasswordField(30);
+        JTextField aadhar = new JTextField(30);
+
+        user.setPreferredSize(fieldSize);
+        pass.setPreferredSize(fieldSize);
+        aadhar.setPreferredSize(fieldSize);
+
+        user.setFont(fieldFont);
+        pass.setFont(fieldFont);
+        aadhar.setFont(fieldFont);
+
+        JLabel l1 = new JLabel("Username:");
+        JLabel l2 = new JLabel("Password:");
+        JLabel l3 = new JLabel("Aadhar:");
+
+        l1.setFont(fieldFont);
+        l2.setFont(fieldFont);
+        l3.setFont(fieldFont);
 
         JButton login = styleBtn("Login");
         JButton back = styleBtn("Back");
 
-        panel.add(Box.createVerticalStrut(40));
-        panel.add(title);
+        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
+        card.add(title, gbc);
 
-        panel.add(Box.createVerticalStrut(30));
-        panel.add(new JLabel("Username"));
-        panel.add(user);
+        gbc.gridwidth = 1;
 
-        panel.add(Box.createVerticalStrut(20));
-        panel.add(new JLabel("Password"));
-        panel.add(pass);
+        gbc.gridy++; gbc.gridx = 0; card.add(l1, gbc);
+        gbc.gridx = 1; card.add(user, gbc);
 
-        panel.add(Box.createVerticalStrut(30));
-        panel.add(login);
-        panel.add(Box.createVerticalStrut(10));
-        panel.add(back);
+        gbc.gridy++; gbc.gridx = 0; card.add(l2, gbc);
+        gbc.gridx = 1; card.add(pass, gbc);
 
-        login.setAlignmentX(Component.CENTER_ALIGNMENT);
-        back.setAlignmentX(Component.CENTER_ALIGNMENT);
+        gbc.gridy++; gbc.gridx = 0; card.add(l3, gbc);
+        gbc.gridx = 1; card.add(aadhar, gbc);
+
+        gbc.gridy++; gbc.gridx = 0; card.add(login, gbc);
+        gbc.gridx = 1; card.add(back, gbc);
+
+        outer.add(card);
 
         login.addActionListener(e -> {
             try {
                 PreparedStatement ps = conn.prepareStatement(
-                        "SELECT * FROM users WHERE username=? AND password=?");
+                        "SELECT * FROM users WHERE username=? AND password=? AND aadhar=?");
+
                 ps.setString(1, user.getText());
                 ps.setString(2, new String(pass.getPassword()));
+                ps.setString(3, aadhar.getText());
 
                 ResultSet rs = ps.executeQuery();
 
                 if (rs.next()) {
                     if (rs.getBoolean("has_voted")) {
-                        JOptionPane.showMessageDialog(panel, "Already voted!");
+                        JOptionPane.showMessageDialog(card, "Already Voted!");
                     } else {
                         currentUser = user.getText();
                         cardLayout.show(mainPanel, "vote");
                     }
                 } else {
-                    JOptionPane.showMessageDialog(panel, "Invalid login!");
+                    JOptionPane.showMessageDialog(card, "Invalid Details!");
                 }
 
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(panel, "Error!");
+                JOptionPane.showMessageDialog(card, "Error!");
             }
         });
 
         back.addActionListener(e -> cardLayout.show(mainPanel, "home"));
 
-        return panel;
+        return outer;
     }
 
-    // 🔹 VOTE PANEL
+    // VOTE PANEL
     static JPanel votePanel() {
-        JPanel panel = new JPanel();
-        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
-        panel.setBackground(new Color(240, 255, 240));
 
-        JLabel title = new JLabel("Vote Now");
-        title.setFont(titleFont);
+        JPanel outer = new JPanel(new GridBagLayout());
+        outer.setBackground(bgColor);
+
+        JPanel card = new JPanel();
+        card.setLayout(new BoxLayout(card, BoxLayout.Y_AXIS));
+        card.setBackground(Color.WHITE);
+        card.setPreferredSize(new Dimension(600, 450));
+
+        JLabel title = new JLabel("Vote");
+        title.setFont(new Font("Segoe UI", Font.BOLD, 36));
         title.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         JRadioButton c1 = new JRadioButton("Alice");
         JRadioButton c2 = new JRadioButton("Bob");
         JRadioButton c3 = new JRadioButton("Charlie");
-
-        c1.setFont(labelFont);
-        c2.setFont(labelFont);
-        c3.setFont(labelFont);
+        JRadioButton c4 = new JRadioButton("None");
 
         ButtonGroup group = new ButtonGroup();
-        group.add(c1);
-        group.add(c2);
-        group.add(c3);
+        group.add(c1); group.add(c2); group.add(c3); group.add(c4);
 
-        JButton vote = styleBtn("Submit Vote");
+        JButton vote = styleBtn("Submit");
 
-        panel.add(Box.createVerticalStrut(40));
-        panel.add(title);
-        panel.add(Box.createVerticalStrut(30));
-        panel.add(c1);
-        panel.add(c2);
-        panel.add(c3);
-        panel.add(Box.createVerticalStrut(20));
-        panel.add(vote);
+        card.add(Box.createVerticalStrut(20));
+        card.add(title);
+        card.add(c1);
+        card.add(c2);
+        card.add(c3);
+        card.add(c4);
+        card.add(Box.createVerticalStrut(20));
+        card.add(vote);
 
-        vote.setAlignmentX(Component.CENTER_ALIGNMENT);
+        outer.add(card);
 
         vote.addActionListener(e -> {
             try {
                 String name = "";
-                if (c1.isSelected()) name = "Alice";
-                if (c2.isSelected()) name = "Bob";
-                if (c3.isSelected()) name = "Charlie";
 
-                if (name.equals("")) {
-                    JOptionPane.showMessageDialog(panel, "Select candidate!");
-                    return;
-                }
+                if (c1.isSelected()) name = "Alice";
+                else if (c2.isSelected()) name = "Bob";
+                else if (c3.isSelected()) name = "Charlie";
+                else if (c4.isSelected()) name = "None";
 
                 PreparedStatement ps = conn.prepareStatement(
-                        "UPDATE candidates SET votes = votes+1 WHERE name=?");
+                        "UPDATE candidates SET votes=votes+1 WHERE name=?");
                 ps.setString(1, name);
                 ps.executeUpdate();
 
@@ -288,33 +374,40 @@ public class VotingSystemGUI {
                 ps2.setString(1, currentUser);
                 ps2.executeUpdate();
 
-                JOptionPane.showMessageDialog(panel, "Vote Cast Successfully!");
+                JOptionPane.showMessageDialog(card, "Vote Submitted!");
                 cardLayout.show(mainPanel, "home");
 
             } catch (Exception ex) {
-                JOptionPane.showMessageDialog(panel, "Error!");
+                JOptionPane.showMessageDialog(card, "Error!");
             }
         });
 
-        return panel;
+        return outer;
     }
 
-    // 🔹 RESULT PANEL
-    static JTextArea resultArea = new JTextArea();
+    static JTextArea area = new JTextArea();
 
     static JPanel resultPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
 
-        resultArea.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        JPanel outer = new JPanel(new GridBagLayout());
+        outer.setBackground(bgColor);
+
+        JPanel card = new JPanel(new BorderLayout());
+        card.setBackground(Color.WHITE);
+        card.setPreferredSize(new Dimension(700, 450));
 
         JButton back = styleBtn("Back");
 
-        panel.add(new JScrollPane(resultArea), BorderLayout.CENTER);
-        panel.add(back, BorderLayout.SOUTH);
+        area.setFont(new Font("Segoe UI", Font.BOLD, 20));
+
+        card.add(new JScrollPane(area), BorderLayout.CENTER);
+        card.add(back, BorderLayout.SOUTH);
+
+        outer.add(card);
 
         back.addActionListener(e -> cardLayout.show(mainPanel, "home"));
 
-        return panel;
+        return outer;
     }
 
     static void loadResults() {
@@ -322,39 +415,14 @@ public class VotingSystemGUI {
             Statement st = conn.createStatement();
             ResultSet rs = st.executeQuery("SELECT * FROM candidates");
 
-            String text = "RESULTS:\n\n";
+            String txt = "RESULTS:\n\n";
             while (rs.next()) {
-                text += rs.getString("name") + " → " +
-                        rs.getInt("votes") + " votes\n";
+                txt += rs.getString("name") + " → " + rs.getInt("votes") + "\n";
             }
-
-            resultArea.setText(text);
+            area.setText(txt);
 
         } catch (Exception e) {
-            resultArea.setText("Error loading results");
+            area.setText("Error loading results");
         }
-    }
-
-    // 🔹 Styled Button
-    static JButton styleBtn(String text) {
-        JButton btn = new JButton(text);
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 20));
-        btn.setBackground(new Color(0, 123, 255));
-        btn.setForeground(Color.WHITE);
-        btn.setFocusPainted(false);
-        btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        btn.setMaximumSize(new Dimension(250, 45));
-
-        btn.addMouseListener(new java.awt.event.MouseAdapter() {
-            public void mouseEntered(java.awt.event.MouseEvent evt) {
-                btn.setBackground(new Color(0, 90, 200));
-            }
-
-            public void mouseExited(java.awt.event.MouseEvent evt) {
-                btn.setBackground(new Color(0, 123, 255));
-            }
-        });
-
-        return btn;
     }
 }
